@@ -50,7 +50,7 @@ Create a `.env` file inside the `backend/` directory with the following variable
 GEMINI_API_KEY=your-gemini-api-key
 ```
 
-Replace the placeholder with your actual Gemini API key. Do not commit this file or expose your API key publicly.
+Replace the placeholder with your actual Gemini API key. Do not commit this file or expose your API key publicly!!
 
 ### Installation Steps
 
