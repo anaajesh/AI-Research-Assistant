@@ -1,2 +1,156 @@
-Hi! This is my AI Research Assistant
+# AI-Research-Assistant
 
+An AI-powered research assistant that allows users to upload documents, ask questions about their contents, and receive AI-generated responses supported by relevant source citations. The application uses Retrieval-Augmented Generation (RAG) to retrieve relevant information from uploaded documents and Model Context Protocol (MCP) to allow the AI to interact with external tools.
+
+## Technologies Used:
+
+- [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
+  The frontend technologies used to build the user interface and manage application interactions.
+
+- [Vite](https://vite.dev/)
+  A frontend build tool used to provide a fast development environment and bundle the React application.
+
+- [Python](https://www.python.org/), [FastAPI](https://fastapi.tiangolo.com/)
+  The backend language and framework used to handle API requests, document processing, and communication with the AI model.
+
+- [Google Gemini API](https://ai.google.dev/)
+  The large language model used to generate responses to user questions based on retrieved document information.
+
+- [PostgreSQL](https://www.postgresql.org/)
+  A relational database used to store application data and document-related information.
+
+- [pgvector](https://github.com/pgvector/pgvector)
+  A PostgreSQL extension planned for storing and querying document embeddings to support semantic search and retrieval.
+
+- [Retrieval-Augmented Generation (RAG)](https://cloud.google.com/use-cases/retrieval-augmented-generation)
+  An approach that retrieves relevant information from uploaded documents and provides it as context to the AI model when generating responses.
+
+- [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)
+  A protocol planned for allowing the AI assistant to interact with external tools and services through a standardized interface.
+
+- [pytest](https://docs.pytest.org/)
+  A Python testing framework used to test backend functionality.
+
+## Installation and Setup
+
+### Prerequisites
+
+- Node.js and npm
+- Python 3.x
+- PostgreSQL
+- Google AI Studio account with a Gemini API key
+- Git
+
+### Environment Configuration
+
+Create a `.env` file inside the `backend/` directory with the following variable:
+
+```env
+# Google Gemini API Configuration
+GEMINI_API_KEY=your-gemini-api-key
+```
+
+Replace the placeholder with your actual Gemini API key. Do not commit this file or expose your API key publicly.
+
+### Installation Steps
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/anaajesh/AI-Research-Assistant.git
+   cd AI-Research-Assistant
+   ```
+
+2. Set up the frontend:
+
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+3. Set up the Python virtual environment:
+
+   From the project root:
+
+   ```bash
+   cd backend
+   python -m venv venv
+   ```
+
+4. Activate the virtual environment:
+
+   **Windows (PowerShell):**
+
+   ```powershell
+   .\venv\Scripts\Activate.ps1
+   ```
+
+5. Install backend dependencies:
+
+   ```bash
+   pip install fastapi uvicorn python-dotenv google-genai
+   ```
+
+6. Start the frontend development server:
+
+   From the `frontend/` directory:
+
+   ```bash
+   npm run dev
+   ```
+
+7. Start the backend server:
+
+   From the `backend/` directory, with the virtual environment activated:
+
+   ```bash
+   python -m uvicorn main:app --reload
+   ```
+
+   The backend will be available at `http://127.0.0.1:8000`.
+
+   FastAPI's interactive API documentation can be accessed at `http://127.0.0.1:8000/docs`.
+
+## Project Structure
+
+```text
+AI-Research-Assistant/
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── backend/
+│   ├── venv/
+│   ├── main.py
+│   ├── test_gemini.py
+│   └── .env
+│
+└── .gitignore
+```
+
+## Additional Resources
+
+- Frontend dependencies are managed through `frontend/package.json`.
+- Backend dependencies will be documented in `backend/requirements.txt`.
+- API routes and backend functionality are managed through FastAPI.
+- Gemini API access and configuration are handled through the Google GenAI Python SDK.
+
+## Planned Functionality
+
+- Document uploads and processing.
+- Text extraction and document chunking.
+- Embedding generation and storage.
+- Semantic search using vector embeddings.
+- Retrieval-Augmented Generation (RAG) for context-aware responses.
+- AI-generated responses with references to relevant document sources.
+- Model Context Protocol (MCP) integration for external tool access.
+
+## Additional Notes
+
+- The frontend and backend run independently during development and communicate through API requests.
+- The Gemini API key must be configured in the backend environment.
+- The Python virtual environment should not be committed to the repository.
+- Environment files containing API keys or other credentials should remain private.
+- PostgreSQL and pgvector will be required once document storage and semantic retrieval are implemented.
+- This project is currently under development.
