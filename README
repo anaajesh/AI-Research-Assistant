@@ -14,7 +14,7 @@ An AI-powered research assistant that allows users to upload documents, ask ques
   The backend language and framework used to handle API requests, document processing, and communication with the AI model.
 
 - [Google Gemini API](https://ai.google.dev/)
-  The large language model used to generate responses to user questions based on retrieved document information.
+  The LLM used to generate responses to user questions based on retrieved document information.
 
 - [PostgreSQL](https://www.postgresql.org/)
   A relational database used to store application data and document-related information.

@@ -3,15 +3,43 @@ import { useState } from "react";
 
 function App() {
   const [question, setQuestion] = useState("");
-  const [submittedQuestion, setSubmittedQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!question.trim()) return;
 
-    setSubmittedQuestion(question);
-    setQuestion("");
+    setLoading(true);
+    setError("");
+    setAnswer("");
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/ask", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ question: question }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Something went wrong.");
+      }
+
+      setAnswer(data.answer);
+
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "An unexpected error occurred."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -26,9 +54,23 @@ function App() {
           onChange={(e) => setQuestion(e.target.value)}
         />
 
-        <button type="submit">Submit</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Thinking..." : "Submit"}
+        </button>
       </form>
-      <p>ts our submitted question: {submittedQuestion}</p>
+
+      {error && <p>Error: {error}</p>}
+
+      {answer && (
+        <div>
+          <h2>AI Response</h2>
+          <textarea
+            value={answer}
+            readOnly
+            rows={8}
+          />
+        </div>
+      )}
     </div>
   );
 }
