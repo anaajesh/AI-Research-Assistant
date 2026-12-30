@@ -1,11 +1,15 @@
-
 import { useState } from "react";
 
 function App() {
+
+  //constant variables + useState hooks
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadMessage, setUploadMessage] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,9 +46,62 @@ function App() {
     }
   }
 
+  async function handleUpload() {
+    if (!selectedFile) {
+      setUploadMessage("Please select a PDF first.");
+      return;
+    }
+
+    setUploadMessage("Uploading...");
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Upload failed.");
+      }
+
+      setUploadMessage(
+        `Successfully uploaded ${data.filename}! Extracted ${data.page_count} pages.`
+      );
+
+    } catch (err) {
+      setUploadMessage(
+        err instanceof Error ? err.message : "Something went wrong while uploading the PDF."
+      );
+      console.error(err);
+    }
+  }
+
   return (
     <div>
       <h1>AI Research Assistant</h1>
+
+      <div>
+        <h2>Upload a Document</h2>
+
+        <input
+          type="file"
+          accept=".pdf,application/pdf"
+          onChange={(e) => {
+            setSelectedFile(e.target.files?.[0] || null);
+          }}
+        />
+
+        <button type="button" onClick={handleUpload}>
+          Upload PDF
+        </button>
+
+        {uploadMessage && <p>{uploadMessage}</p>}
+      </div>
 
       <form onSubmit={handleSubmit}>
         <input
