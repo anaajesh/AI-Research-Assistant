@@ -8,6 +8,8 @@ import time
 import fitz
 from fastapi import UploadFile, File, HTTPException
 from google.genai import types
+import psycopg
+from pgvector.psycopg import register_vector
 
 app = fastapi.FastAPI()
 
@@ -20,17 +22,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+#gemini api key and model
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 myModel = os.getenv("MODEL")
+embedding_model = os.getenv("EMBEDDING_MODEL")
+database_url = os.getenv("DATABASE_URL")
 
 client = genai.Client(api_key=api_key)
  
-EMBEDDING_MODEL = "gemini-embedding-001"
-
 def generate_embeddings(texts, task_type):
     result = client.models.embed_content(
-        model=EMBEDDING_MODEL,
+        model=embedding_model,
         contents=texts,
         config=types.EmbedContentConfig(
             task_type=task_type
@@ -50,6 +53,10 @@ def generate_embedding(text, task_type):
 
     return result.embeddings[0].values
 
+def get_db_connection():
+    conn = psycopg.connect(database_url)
+    register_vector(conn)
+    return conn
 
 #so like this is a class for what we gettin from react
 #we get the JSON format of the question from REACT, 
@@ -147,6 +154,59 @@ async def upload_pdf(file: UploadFile = File(...)):
 
         for chunk, embedding in zip(chunks, embeddings):
             chunk["embedding"] = embedding
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO documents (filename)
+            VALUES (%s)
+            RETURNING id;
+            """,
+            (file.filename,)
+        )
+
+        document_id = cursor.fetchone()[0]
+
+        print(f"Saved document with ID: {document_id}")
+
+        for chunk in chunks:
+            cursor.execute(
+                """
+                INSERT INTO chunks (
+                    document_id,
+                    page_number,
+                    chunk_index,
+                    content,
+                    embedding
+                )
+                VALUES (%s, %s, %s, %s, %s);
+                """,
+                (
+                    document_id,
+                    chunk["page_number"],
+                    chunk["chunk_index"],
+                    chunk["text"],
+                    chunk["embedding"]
+                )
+            )
+
+        conn.commit()
+
+        print(f"Successfully saved {len(chunks)} chunks!")
+
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database error: {str(e)}"
+        )
+
+    finally:
+        conn.close()
 
     if chunks:
         print(f"Successfully embedded {len(chunks)} chunks!")
